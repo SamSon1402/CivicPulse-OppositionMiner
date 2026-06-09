@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CivicPulse-OppositionMiner — Public Discourse AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #ebe4d4;
+  --paper-light: #f3ecdc;
+  --paper-bright: #faf5e7;
+  --paper-card: #fbf8ee;
+  --ink: #1a1614;
+  --ink-soft: #2e2823;
+  --mute: #7c7494;
+  --mute-strong: #50486a;
+  --line: rgba(26, 22, 20, 0.10);
+  --line-mid: rgba(26, 22, 20, 0.18);
+  --line-strong: rgba(26, 22, 20, 0.32);
+
+  --terra: #b96f4d;
+  --plum: #6d5b87;
+  --sage: #7d8a6e;
+  --ochre: #b48142;
+  --dusty: #c89a8a;
+  --twilight: #6a7593;
+
+  --ok: #6a8462;
+  --ok-bg: rgba(106, 132, 98, 0.12);
+  --warn: #b88240;
+  --warn-bg: rgba(184, 130, 64, 0.14);
+  --bad: #a55747;
+  --bad-bg: rgba(165, 87, 71, 0.12);
+
+  --serif: 'Fraunces', 'Tiempos Headline', Georgia, serif;
+  --sans: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--paper);
+  min-height: 100vh;
+  background-image:
+    radial-gradient(ellipse 70% 50% at 50% 0%, rgba(225, 195, 175, 0.55) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 85% 90%, rgba(170, 160, 195, 0.35) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 35% at 15% 75%, rgba(200, 180, 145, 0.30) 0%, transparent 60%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "ss01";
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.35;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.08 0 0 0 0 0.07 0 0 0 0.10 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.shell { position: relative; z-index: 1; }
+
+.nav {
+  padding: 1.5rem 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.brand { display: flex; align-items: center; gap: 0.65rem; }
+.brand-mark { width: 28px; height: 28px; }
+.brand-name {
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.nav-links {
+  display: flex; gap: 2.2rem; align-items: center;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+.nav-links a { color: inherit; text-decoration: none; }
+.nav-links a:hover { color: var(--ink); }
+
+.nav-cta {
+  background: var(--ink);
+  color: var(--paper-bright);
+  border: none;
+  padding: 0.6rem 1.3rem;
+  border-radius: 100px;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.nav-cta:hover { transform: translateY(-1px); box-shadow: 0 10px 30px rgba(26,22,20,0.18); }
+
+/* Painterly Hero — Timper-style Romantic landscape */
+.painterly-hero {
+  position: relative;
+  max-width: 1400px;
+  margin: 1rem auto 2.5rem;
+  padding: 0 2rem;
+  min-height: 640px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+}
+.painterly-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+.painterly-content {
+  position: relative;
+  z-index: 2;
+  max-width: 980px;
+  padding: 5rem 1.5rem 4rem;
+}
+
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  background: rgba(251, 248, 238, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(26, 22, 20, 0.08);
+  padding: 0.5rem 1.05rem 0.5rem 0.95rem;
+  border-radius: 100px;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  color: var(--mute-strong);
+  margin-bottom: 1.9rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+.live-pill::before {
+  content: '';
+  width: 6px; height: 6px;
+  background: var(--terra);
+  border-radius: 50%;
+  display: inline-block;
+}
+.live-pill::after {
+  content: '›';
+  margin-left: 0.3rem;
+  opacity: 0.55;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+h1.hero-title {
+  font-family: var(--serif);
+  font-size: clamp(2.5rem, 6.2vw, 4.6rem);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.028em;
+  color: var(--ink);
+  margin-bottom: 1.4rem;
+  max-width: 18ch;
+  margin-left: auto;
+  margin-right: auto;
+}
+h1.hero-title em { font-style: italic; font-weight: 400; }
+
+.hero-subtitle {
+  font-size: 1.08rem;
+  line-height: 1.55;
+  color: var(--mute);
+  max-width: 580px;
+  margin: 0 auto;
+  font-weight: 400;
+}
+
+.hero-cta {
+  margin-top: 2.2rem;
+  background: var(--ink);
+  color: var(--paper-bright);
+  border: none;
+  padding: 0.9rem 1.9rem;
+  border-radius: 100px;
+  font-family: var(--sans);
+  font-size: 0.98rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.3s;
+  letter-spacing: -0.005em;
+}
+.hero-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 36px rgba(26, 22, 20, 0.22);
+}
+
+/* Cookie banner cameo */
+.cookie-banner {
+  position: fixed;
+  bottom: 1.4rem;
+  right: 1.4rem;
+  max-width: 320px;
+  background: rgba(251, 248, 238, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 1rem 1.05rem 0.95rem;
+  font-size: 0.78rem;
+  color: var(--mute);
+  line-height: 1.5;
+  box-shadow: 0 10px 30px rgba(26,22,20,0.10);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+.cookie-banner.hidden { display: none; }
+.cookie-actions { display: flex; gap: 0.4rem; justify-content: flex-end; align-items: center; }
+.cookie-reject { font-family: var(--sans); background: none; border: none; color: var(--mute); font-size: 0.78rem; cursor: pointer; padding: 0.4rem 0.7rem; }
+.cookie-accept { font-family: var(--sans); background: var(--paper-bright); color: var(--ink); border: 1px solid var(--line); padding: 0.4rem 1.05rem; border-radius: 100px; font-size: 0.78rem; cursor: pointer; transition: all 0.2s; }
+.cookie-reject:hover { color: var(--ink); }
+.cookie-accept:hover { background: var(--ink); color: var(--paper-bright); border-color: var(--ink); }
+
+.main {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 3rem 4rem;
+}
+
+/* Project bar */
+.project-bar {
+  background: var(--paper-card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1.3rem 1.5rem;
+  margin-bottom: 1.5rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.6) inset, 0 20px 50px -25px rgba(26,22,20,0.15);
+}
+
+.project-fields { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+
+.field-label {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--mute);
+  margin-bottom: 0.3rem;
+}
+.field-value {
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+.field-value .sub { font-family: var(--sans); font-size: 0.78rem; color: var(--mute-strong); font-weight: 400; }
+
+.scan-btn {
+  padding: 0.85rem 1.8rem;
+  background: var(--ink);
+  color: var(--paper-bright);
+  border: none;
+  border-radius: 100px;
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.scan-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 28px rgba(26,22,20,0.22);
+}
+.scan-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.workspace {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 1.5rem;
+}
+@media (max-width: 1200px) { .workspace { grid-template-columns: 1fr; } }
+
+.panel {
+  background: var(--paper-card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.6) inset, 0 20px 50px -25px rgba(26,22,20,0.15);
+}
+.panel-header {
+  padding: 1.2rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.panel-title {
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.panel-meta {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--mute);
+}
+.panel-body { padding: 1.5rem; }
+
+/* Chart */
+.chart-block {
+  background: var(--paper-bright);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1.2rem;
+  margin-bottom: 1.3rem;
+}
+
+.chart-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 0.7rem;
+}
+.chart-legend { display: flex; gap: 1.1rem; font-family: var(--mono); font-size: 0.7rem; }
+.legend-item { display: flex; align-items: center; gap: 0.35rem; color: var(--mute-strong); }
+.legend-dot { width: 10px; height: 10px; border-radius: 2px; }
+
+.chart-svg { width: 100%; height: 200px; display: block; }
+.chart-grid line { stroke: var(--line); stroke-width: 0.5; }
+.chart-axis text {
+  fill: var(--mute);
+  font-family: var(--mono);
+  font-size: 9px;
+}
+.sentiment-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: drawLine 1.6s ease-out forwards;
+}
+@keyframes drawLine { to { stroke-dashoffset: 0; } }
+.sentiment-area { opacity: 0; transition: opacity 0.5s; }
+.sentiment-area.visible { opacity: 0.18; }
+
+.event-marker { cursor: pointer; transition: transform 0.2s; }
+.event-marker:hover { transform: scale(1.3); }
+
+.event-tooltip {
+  position: absolute;
+  background: var(--ink);
+  color: var(--paper-bright);
+  border: 1px solid var(--ink);
+  padding: 0.6rem 0.85rem;
+  border-radius: 8px;
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  pointer-events: none;
+  display: none;
+  z-index: 10;
+  max-width: 240px;
+  box-shadow: 0 10px 28px rgba(26,22,20,0.3);
+}
+.event-tooltip .ts {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--dusty);
+  margin-bottom: 0.2rem;
+}
+
+/* Feed */
+.feed {
+  background: var(--paper-bright);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.5rem 0.5rem 0.5rem 0.5rem;
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.feed-empty {
+  color: var(--mute);
+  font-family: var(--sans);
+  font-style: italic;
+  text-align: center;
+  padding: 3.5rem 1rem;
+}
+
+.clip {
+  background: var(--paper-card);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--mute);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+  margin: 0.5rem;
+  animation: slideIn 0.3s ease;
+}
+.clip.negative { border-left-color: var(--bad); }
+.clip.positive { border-left-color: var(--ok); }
+.clip.neutral { border-left-color: var(--mute-strong); }
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.clip-meta {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 0.4rem;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+}
+.clip-source { color: var(--plum); font-weight: 600; }
+.clip-right { display: flex; gap: 0.45rem; align-items: center; color: var(--mute); }
+.clip-tag {
+  padding: 1px 7px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  font-size: 0.6rem;
+}
+.clip-tag.negative { background: var(--bad-bg); color: var(--bad); }
+.clip-tag.positive { background: var(--ok-bg); color: var(--ok); }
+.clip-tag.neutral { background: rgba(80, 72, 106, 0.12); color: var(--mute-strong); }
+
+.clip-quote {
+  font-family: var(--serif);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--ink);
+  font-style: italic;
+}
+.clip-author {
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  color: var(--mute-strong);
+  margin-top: 0.35rem;
+}
+
+/* Sidebar */
+.sidebar { display: flex; flex-direction: column; gap: 1.5rem; }
+
+/* Risk gauge */
+.risk-section { display: flex; flex-direction: column; align-items: center; padding: 0.5rem 0; }
+.risk-meter { position: relative; width: 190px; height: 105px; }
+.risk-arc {
+  width: 190px; height: 95px;
+  border: 9px solid var(--line);
+  border-bottom: none;
+  border-radius: 190px 190px 0 0;
+  position: absolute; top: 0; left: 0;
+}
+.risk-fill {
+  position: absolute; top: -9px; left: -9px;
+  width: 190px; height: 95px;
+  border: 9px solid var(--ok);
+  border-bottom: none;
+  border-radius: 190px 190px 0 0;
+  clip-path: polygon(0 100%, 0 0, 50% 0, 50% 100%);
+  transition: clip-path 0.9s ease, border-color 0.4s;
+}
+.risk-value {
+  position: absolute; bottom: 8px; left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--serif);
+  font-size: 2.4rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+.risk-label {
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-style: italic;
+  color: var(--mute-strong);
+  margin-top: 0.5rem;
+}
+.risk-band {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--mute);
+  margin-top: 0.3rem;
+}
+
+/* Actors */
+.actor {
+  display: flex;
+  gap: 0.8rem;
+  padding: 0.85rem;
+  background: var(--paper-bright);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--plum);
+  border-radius: 10px;
+  margin-bottom: 0.55rem;
+  animation: slideIn 0.3s ease;
+}
+.actor.high { border-left-color: var(--bad); }
+.actor.med { border-left-color: var(--warn); }
+
+.actor-avatar {
+  width: 36px; height: 36px;
+  background: var(--ink);
+  color: var(--paper-bright);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.actor-content { flex: 1; min-width: 0; }
+.actor-name { font-family: var(--sans); font-size: 0.85rem; font-weight: 600; color: var(--ink); }
+.actor-role { font-family: var(--mono); font-size: 0.65rem; color: var(--mute); margin: 0.15rem 0; }
+.actor-quote {
+  font-family: var(--serif);
+  font-size: 0.78rem;
+  font-style: italic;
+  color: var(--mute-strong);
+  line-height: 1.4;
+}
+.actor-influence {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  font-weight: 600;
+  color: var(--bad);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+.actor.med .actor-influence { color: var(--warn); }
+
+.empty-soft {
+  color: var(--mute);
+  font-family: var(--sans);
+  font-style: italic;
+  font-size: 0.9rem;
+  text-align: center;
+  padding: 1.5rem;
+}
+
+/* Topics */
+.topics-grid { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.topic-chip {
+  background: var(--paper-bright);
+  border: 1px solid var(--line-mid);
+  padding: 0.4rem 0.7rem;
+  border-radius: 100px;
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  transition: all 0.2s;
+}
+.topic-chip:hover {
+  border-color: var(--ink);
+  background: var(--paper-card);
+}
+.topic-count {
+  background: var(--mute-strong);
+  color: var(--paper-bright);
+  padding: 1px 7px;
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+}
+.topic-chip.high .topic-count { background: var(--bad); }
+.topic-chip.med .topic-count { background: var(--warn); }
+.topic-chip.low .topic-count { background: var(--sage); }
+
+/* Source breakdown */
+.source-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.source-row:last-child { border-bottom: none; }
+.source-mark {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  font-style: italic;
+  color: var(--ink);
+  width: 24px;
+  text-align: center;
+}
+.source-name {
+  flex: 1;
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.source-bar-wrap {
+  flex: 1.5;
+  height: 5px;
+  background: var(--line);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.source-bar {
+  height: 100%;
+  background: var(--ink);
+  width: 0%;
+  transition: width 0.9s ease;
+}
+.source-count {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--mute);
+  min-width: 36px;
+  text-align: right;
+}
+
+/* Overlay */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(235, 228, 212, 0.94);
+  backdrop-filter: blur(8px);
+  display: none;
+  flex-direction: column;
+  align-items: center; justify-content: center;
+  z-index: 1000;
+}
+.overlay.active { display: flex; }
+
+.pulse-anim {
+  width: 120px; height: 120px;
+  position: relative;
+  margin-bottom: 2rem;
+}
+.pulse-ring {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  animation: pulseRing 2s ease-out infinite;
+}
+.pulse-ring:nth-child(2) { animation-delay: 0.5s; border-color: var(--terra); }
+.pulse-ring:nth-child(3) { animation-delay: 1s; border-color: var(--plum); }
+.pulse-core {
+  position: absolute;
+  inset: 38%;
+  background: var(--ink);
+  border-radius: 50%;
+  animation: pulseCore 1.2s ease-in-out infinite;
+}
+@keyframes pulseRing {
+  0% { transform: scale(0.5); opacity: 1; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+@keyframes pulseCore {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+.overlay-title {
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: 0.4rem;
+}
+.overlay-stage {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--mute-strong);
+  margin-bottom: 1.5rem;
+  min-height: 1.2em;
+}
+.overlay-bar-bg {
+  width: 280px; height: 3px;
+  background: var(--line);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.overlay-bar { height: 100%; background: var(--ink); width: 0%; transition: width 0.3s; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 2rem; right: 2rem;
+  background: var(--ink);
+  color: var(--paper-bright);
+  padding: 0.85rem 1.3rem;
+  border-radius: 12px;
+  display: flex; align-items: center; gap: 0.7rem;
+  box-shadow: 0 18px 50px rgba(26,22,20,0.25);
+  transform: translateY(120%); opacity: 0;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 1000;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast-title { font-family: var(--serif); font-size: 0.95rem; font-weight: 500; }
+.toast-msg { font-family: var(--sans); font-size: 0.78rem; color: rgba(250, 245, 231, 0.7); }
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--line-mid); border-radius: 4px; }
+
+.foot {
+  text-align: center;
+  padding: 2rem 0 3rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--mute);
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <nav class="nav">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 28 28" fill="none">
+        <path d="M2 14 Q 7 14 9 8 Q 11 2 14 14 Q 17 26 19 20 Q 21 14 26 14" stroke="#1a1614" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+      <span class="brand-name">CivicPulse-OppositionMiner</span>
+    </div>
+    <div class="nav-links">
+      <a href="#">Method</a>
+      <a href="#">Sources</a>
+      <a href="#">Ethics</a>
+    </div>
+    <button class="nav-cta">Book a demo</button>
+  </nav>
+
+  <section class="painterly-hero">
+    <svg class="painterly-bg" viewBox="0 0 1920 700" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#c6b6c2"/>
+          <stop offset="30%" stop-color="#d2bbb2"/>
+          <stop offset="60%" stop-color="#e3cdb8"/>
+          <stop offset="100%" stop-color="#ebe4d4"/>
+        </linearGradient>
+        <radialGradient id="dawn-glow" cx="50%" cy="32%" r="55%">
+          <stop offset="0%" stop-color="#f6dcbf" stop-opacity="0.55"/>
+          <stop offset="60%" stop-color="#f6dcbf" stop-opacity="0.12"/>
+          <stop offset="100%" stop-color="#f6dcbf" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="mountain-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#8b7d89" stop-opacity="0.5"/>
+          <stop offset="100%" stop-color="#a08e85" stop-opacity="0.2"/>
+        </linearGradient>
+        <linearGradient id="city-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#8f7261" stop-opacity="0.58"/>
+          <stop offset="100%" stop-color="#6e5849" stop-opacity="0.28"/>
+        </linearGradient>
+        <linearGradient id="city-grad-r" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#967a68" stop-opacity="0.58"/>
+          <stop offset="100%" stop-color="#735f4f" stop-opacity="0.3"/>
+        </linearGradient>
+        <radialGradient id="bottom-mist" cx="50%" cy="100%" r="80%">
+          <stop offset="0%" stop-color="#f0e4ce" stop-opacity="0.95"/>
+          <stop offset="40%" stop-color="#ede2cc" stop-opacity="0.55"/>
+          <stop offset="100%" stop-color="#ebe4d4" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="soften" x="-5%" y="-5%" width="110%" height="110%">
+          <feGaussianBlur stdDeviation="1.4"/>
+        </filter>
+        <filter id="mist-blur" x="-10%" y="-10%" width="120%" height="120%">
+          <feGaussianBlur stdDeviation="9"/>
+        </filter>
+      </defs>
+      <rect width="1920" height="700" fill="url(#sky-grad)"/>
+      <rect width="1920" height="700" fill="url(#dawn-glow)"/>
+      <path d="M0,420 L120,340 L260,390 L420,310 L580,370 L760,300 L920,355 L1100,290 L1280,345 L1460,285 L1640,335 L1820,305 L1920,330 L1920,700 L0,700 Z" fill="url(#mountain-grad)" filter="url(#soften)"/>
+      <g filter="url(#soften)">
+        <rect x="60" y="220" width="38" height="380" fill="url(#city-grad)"/>
+        <polygon points="60,220 98,220 79,90" fill="url(#city-grad)"/>
+        <rect x="108" y="240" width="92" height="360" fill="url(#city-grad)"/>
+        <polygon points="108,240 200,240 154,120" fill="url(#city-grad)"/>
+        <rect x="208" y="220" width="36" height="380" fill="url(#city-grad)"/>
+        <polygon points="208,220 244,220 226,90" fill="url(#city-grad)"/>
+        <rect x="40" y="430" width="280" height="200" fill="url(#city-grad)" opacity="0.75"/>
+        <ellipse cx="80" cy="490" rx="22" ry="32" fill="#ebe4d4" opacity="0.6"/>
+        <ellipse cx="140" cy="490" rx="22" ry="32" fill="#ebe4d4" opacity="0.6"/>
+        <ellipse cx="200" cy="490" rx="22" ry="32" fill="#ebe4d4" opacity="0.6"/>
+        <ellipse cx="260" cy="490" rx="22" ry="32" fill="#ebe4d4" opacity="0.6"/>
+        <rect x="260" y="280" width="44" height="330" fill="url(#city-grad)" opacity="0.65"/>
+        <polygon points="260,280 304,280 282,180" fill="url(#city-grad)" opacity="0.65"/>
+        <rect x="315" y="310" width="34" height="300" fill="url(#city-grad)" opacity="0.6"/>
+        <polygon points="315,310 349,310 332,230" fill="url(#city-grad)" opacity="0.6"/>
+      </g>
+      <g opacity="0.55">
+        <path d="M340,380 Q360,500 380,640 L320,640 Q340,500 360,380 Z" fill="url(#bottom-mist)" filter="url(#mist-blur)"/>
+      </g>
+      <g filter="url(#soften)">
+        <rect x="1460" y="200" width="36" height="400" fill="url(#city-grad-r)"/>
+        <polygon points="1460,200 1496,200 1478,70" fill="url(#city-grad-r)"/>
+        <rect x="1505" y="270" width="82" height="330" fill="url(#city-grad-r)"/>
+        <ellipse cx="1546" cy="270" rx="41" ry="38" fill="url(#city-grad-r)"/>
+        <rect x="1543" y="200" width="6" height="70" fill="url(#city-grad-r)"/>
+        <rect x="1600" y="240" width="32" height="360" fill="url(#city-grad-r)"/>
+        <polygon points="1600,240 1632,240 1616,140" fill="url(#city-grad-r)"/>
+        <rect x="1645" y="180" width="38" height="420" fill="url(#city-grad-r)"/>
+        <polygon points="1645,180 1683,180 1664,50" fill="url(#city-grad-r)"/>
+        <rect x="1695" y="260" width="95" height="340" fill="url(#city-grad-r)"/>
+        <polygon points="1695,260 1790,260 1742,150" fill="url(#city-grad-r)"/>
+        <rect x="1800" y="230" width="30" height="370" fill="url(#city-grad-r)"/>
+        <polygon points="1800,230 1830,230 1815,130" fill="url(#city-grad-r)"/>
+        <rect x="1410" y="420" width="450" height="200" fill="url(#city-grad-r)" opacity="0.72"/>
+        <ellipse cx="1450" cy="480" rx="24" ry="34" fill="#ebe4d4" opacity="0.55"/>
+        <ellipse cx="1515" cy="480" rx="24" ry="34" fill="#ebe4d4" opacity="0.55"/>
+        <ellipse cx="1580" cy="480" rx="24" ry="34" fill="#ebe4d4" opacity="0.55"/>
+        <ellipse cx="1645" cy="480" rx="24" ry="34" fill="#ebe4d4" opacity="0.55"/>
+        <ellipse cx="1710" cy="480" rx="24" ry="34" fill="#ebe4d4" opacity="0.55"/>
+        <ellipse cx="1775" cy="480" rx="24" ry="34" fill="#ebe4d4" opacity="0.55"/>
+        <ellipse cx="1840" cy="480" rx="24" ry="34" fill="#ebe4d4" opacity="0.55"/>
+      </g>
+      <g opacity="0.5">
+        <path d="M1380,360 Q1395,500 1410,640 L1340,640 Q1355,500 1370,360 Z" fill="url(#bottom-mist)" filter="url(#mist-blur)"/>
+      </g>
+      <g opacity="0.32" filter="url(#soften)">
+        <rect x="780" y="370" width="20" height="240" fill="url(#city-grad)"/>
+        <polygon points="780,370 800,370 790,310" fill="url(#city-grad)"/>
+        <rect x="810" y="390" width="40" height="220" fill="url(#city-grad)"/>
+        <rect x="1080" y="380" width="22" height="230" fill="url(#city-grad)"/>
+        <polygon points="1080,380 1102,380 1091,320" fill="url(#city-grad)"/>
+        <rect x="1120" y="400" width="50" height="210" fill="url(#city-grad)"/>
+      </g>
+      <ellipse cx="960" cy="700" rx="1700" ry="240" fill="url(#bottom-mist)"/>
+      <rect x="0" y="560" width="1920" height="140" fill="#ebe4d4" opacity="0.6"/>
+      <rect x="0" y="630" width="1920" height="70" fill="#ebe4d4" opacity="0.85"/>
+    </svg>
+    <div class="painterly-content">
+      <div class="live-pill">Monitoring 47 sources · FR · NL · EN</div>
+      <h1 class="hero-title">Know the <em>opposition</em><br>before you file.</h1>
+      <p class="hero-subtitle">Real-time sentiment and appeal-risk mining across municipal council minutes, public inquiries, press, and neighborhood channels — sourced quote by sourced quote.</p>
+      <button class="hero-cta" onclick="document.querySelector('.main').scrollIntoView({behavior:'smooth'})">Open the opposition miner →</button>
+    </div>
+  </section>
+
+  <main class="main">
+    <div class="project-bar">
+      <div class="project-fields">
+        <div>
+          <div class="field-label">Project</div>
+          <div class="field-value">Tour Pacheco-7</div>
+        </div>
+        <div>
+          <div class="field-label">Address</div>
+          <div class="field-value">Bd Pachéco 32 <span class="sub">1000 Bxl</span></div>
+        </div>
+        <div>
+          <div class="field-label">Program</div>
+          <div class="field-value">14 storeys · 8,400 m² <span class="sub">mixed-use</span></div>
+        </div>
+        <div>
+          <div class="field-label">Filing window</div>
+          <div class="field-value">Q3 2026</div>
+        </div>
+      </div>
+      <button class="scan-btn" id="scanBtn" onclick="runScan()">Run civic pulse scan →</button>
+    </div>
+
+    <div class="workspace">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">∿ Sentiment timeline · 36 months</h2>
+          <span class="panel-meta" id="chartStatus">awaiting scan</span>
+        </div>
+        <div class="panel-body">
+          <div class="chart-block">
+            <div class="chart-head">
+              <div></div>
+              <div class="chart-legend">
+                <div class="legend-item"><span class="legend-dot" style="background: var(--bad);"></span> Opposition</div>
+                <div class="legend-item"><span class="legend-dot" style="background: var(--ok);"></span> Support</div>
+                <div class="legend-item"><span class="legend-dot" style="background: var(--mute-strong);"></span> Neutral</div>
+                <div class="legend-item"><span class="legend-dot" style="background: var(--terra); border-radius: 50%;"></span> Civic event</div>
+              </div>
+            </div>
+            <svg class="chart-svg" viewBox="0 0 780 200" preserveAspectRatio="none" id="chartSvg">
+              <g class="chart-grid">
+                <line x1="0" y1="20" x2="780" y2="20"/>
+                <line x1="0" y1="60" x2="780" y2="60"/>
+                <line x1="0" y1="100" x2="780" y2="100" stroke-dasharray="3 3"/>
+                <line x1="0" y1="140" x2="780" y2="140"/>
+                <line x1="0" y1="180" x2="780" y2="180"/>
+              </g>
+              <g class="chart-axis">
+                <text x="5" y="195">2023</text>
+                <text x="200" y="195">2024</text>
+                <text x="400" y="195">2025</text>
+                <text x="600" y="195">2026</text>
+                <text x="755" y="195">now</text>
+                <text x="775" y="25" text-anchor="end">+1</text>
+                <text x="775" y="105" text-anchor="end">0</text>
+                <text x="775" y="185" text-anchor="end">−1</text>
+              </g>
+              <g id="chartData"></g>
+              <g id="eventMarkers"></g>
+            </svg>
+            <div id="eventTooltip" class="event-tooltip"></div>
+          </div>
+
+          <div class="panel-header" style="padding: 0.9rem 0; border: 0; border-bottom: 1px solid var(--line); margin-bottom: 1rem;">
+            <h3 class="panel-title" style="font-size: 0.95rem;">¶ Live source feed</h3>
+            <span class="panel-meta" id="feedStatus">0 items</span>
+          </div>
+          <div class="feed" id="feed">
+            <div class="feed-empty">
+              Submit the scan to begin. The miner will surface sourced quotes from council minutes, press, and inquiry portals in FR and NL.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">◷ Opposition risk</h2>
+          </div>
+          <div class="panel-body">
+            <div class="risk-section">
+              <div class="risk-meter">
+                <div class="risk-arc"></div>
+                <div class="risk-fill" id="riskFill"></div>
+                <div class="risk-value" id="riskValue">—</div>
+              </div>
+              <div class="risk-label" id="riskLabel">Awaiting scan</div>
+              <div class="risk-band" id="riskBand">P(opposition appeal) = —</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">⊜ Concerned actors</h2>
+            <span class="panel-meta" id="actorCount">0 found</span>
+          </div>
+          <div class="panel-body">
+            <div id="actorsList">
+              <div class="empty-soft">Run scan to surface actors.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">§ Topic clusters</h2>
+          </div>
+          <div class="panel-body">
+            <div class="topics-grid" id="topicsGrid">
+              <div class="empty-soft" style="padding: 0.5rem;">No topics yet.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">∎ Source breakdown</h2>
+            <span class="panel-meta" id="totalDocs">0 docs</span>
+          </div>
+          <div class="panel-body">
+            <div id="sourceBreakdown">
+              <div class="source-row">
+                <span class="source-mark">§</span>
+                <span class="source-name">Council minutes</span>
+                <div class="source-bar-wrap"><div class="source-bar" data-src="council"></div></div>
+                <span class="source-count" data-count="council">0</span>
+              </div>
+              <div class="source-row">
+                <span class="source-mark">¶</span>
+                <span class="source-name">Public inquiries</span>
+                <div class="source-bar-wrap"><div class="source-bar" data-src="inquiry"></div></div>
+                <span class="source-count" data-count="inquiry">0</span>
+              </div>
+              <div class="source-row">
+                <span class="source-mark">∎</span>
+                <span class="source-name">Local press</span>
+                <div class="source-bar-wrap"><div class="source-bar" data-src="press"></div></div>
+                <span class="source-count" data-count="press">0</span>
+              </div>
+              <div class="source-row">
+                <span class="source-mark">⌂</span>
+                <span class="source-name">Neighborhood blogs</span>
+                <div class="source-bar-wrap"><div class="source-bar" data-src="blog"></div></div>
+                <span class="source-count" data-count="blog">0</span>
+              </div>
+              <div class="source-row">
+                <span class="source-mark">⊙</span>
+                <span class="source-name">Social · FB / X</span>
+                <div class="source-bar-wrap"><div class="source-bar" data-src="social"></div></div>
+                <span class="source-count" data-count="social">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="foot">CivicPulse-OppositionMiner · v0.4 · Synthetic demo · Built for Timper</div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="pulse-anim">
+    <div class="pulse-ring"></div>
+    <div class="pulse-ring"></div>
+    <div class="pulse-ring"></div>
+    <div class="pulse-core"></div>
+  </div>
+  <div class="overlay-title">Mining civic discourse</div>
+  <div class="overlay-stage" id="overlayStage">Connecting to sources…</div>
+  <div class="overlay-bar-bg"><div class="overlay-bar" id="overlayBar"></div></div>
+</div>
+
+<div class="toast" id="toast">
+  <div>
+    <div class="toast-title" id="toastTitle">Scan complete</div>
+    <div class="toast-msg" id="toastMsg">Risk score updated</div>
+  </div>
+</div>
+
+<script>
+const SENTIMENT_DATA = [
+  0.1, 0.05, 0.0, 0.05, 0.1, 0.0, -0.05, 0.0, 0.05, 0.0, -0.05, -0.1,
+  -0.15, -0.2, -0.1, -0.05, -0.25, -0.4, -0.5, -0.55, -0.65, -0.7, -0.6, -0.55,
+  -0.5, -0.4, -0.35, -0.45, -0.55, -0.6, -0.5, -0.45, -0.55, -0.6, -0.65, -0.55,
+  -0.45, -0.5, -0.6, -0.65, -0.55, -0.5
+];
+
+const EVENTS = [
+  { x: 156, y: 60, label: 'Project leak in La Capitale', date: '2024-04' },
+  { x: 200, y: 35, label: 'Official press conference', date: '2024-06' },
+  { x: 270, y: 28, label: 'Council motion against', date: '2024-10' },
+  { x: 320, y: 32, label: 'Neighborhood protest (450 ppl)', date: '2024-12' },
+  { x: 420, y: 55, label: 'Project height revision −2 storeys', date: '2025-04' },
+  { x: 520, y: 38, label: 'IEB legal opinion published', date: '2025-09' },
+  { x: 640, y: 45, label: 'New mayor takes office', date: '2026-01' },
+  { x: 720, y: 40, label: 'BRAL coalition letter to region', date: '2026-04' },
+];
+
+const FEED_ITEMS = [
+  { source: 'CONSEIL COMMUNAL · Ville de Bruxelles', sentiment: 'negative', author: 'Conseiller A. Verbeeck (Ecolo-Groen)', quote: "Cette tour de 14 étages écrase un quartier patrimonial. La hauteur est totalement disproportionnée par rapport au gabarit existant du boulevard Pachéco.", date: '2024-10-14' },
+  { source: 'LE SOIR · Brussels', sentiment: 'negative', author: 'Article — "Pachéco : la mobilisation s\'organise"', quote: "Les riverains dénoncent un projet imposé sans concertation réelle et craignent la création d'un précédent pour le pentagone bruxellois.", date: '2024-12-03' },
+  { source: 'BRUZZ · Stadsnieuws', sentiment: 'negative', author: 'Buurtcomité Pachéco-Hoek', quote: "Een toren van 14 verdiepingen in een beschermde wijk is onaanvaardbaar. We zullen elke vergunning aanvechten tot bij de Raad van State.", date: '2024-12-08' },
+  { source: 'ENQUÊTE PUBLIQUE 2024/187', sentiment: 'negative', author: 'Réclamation collective (213 signatures)', quote: "Le projet contrevient au PPAS de la rue Royale Sainte-Marie et porte atteinte au paysage urbain protégé. Nous demandons le retrait.", date: '2024-11-20' },
+  { source: 'BX1 · Reportage', sentiment: 'neutral', author: 'Promoteur — Cit Blaton SA', quote: "Nous avons révisé le projet en concertation : la hauteur est passée de 16 à 14 étages, l'emprise au sol a été réduite de 12%.", date: '2025-03-18' },
+  { source: 'BRAL · Position paper', sentiment: 'negative', author: 'Inter-Environnement Bruxelles + BRAL', quote: "Even with revision, the project remains incompatible with the densification objectives of the PRDD and the area's heritage character.", date: '2025-09-12' },
+  { source: 'CONSEIL COMMUNAL · Ville de Bruxelles', sentiment: 'positive', author: "Échevin de l'Urbanisme (PS)", quote: "Le projet répond à un besoin réel de logements en centre-ville. La concertation a permis d'ajuster substantiellement le programme.", date: '2025-05-22' },
+  { source: 'LA CAPITALE', sentiment: 'negative', author: 'Article — "Pachéco-7 : le retour de la fronde"', quote: "À l'approche du dépôt de permis, le comité de quartier relance la mobilisation et annonce un recours préventif.", date: '2026-04-08' },
+  { source: 'X · Twitter', sentiment: 'negative', author: '@PachecoNon — 4,200 followers', quote: "14 étages au cœur du pentagone. C'est NON. Pétition à 8,400 signatures. RDV samedi devant l'Hôtel de Ville. #PachecoNon", date: '2026-05-02' },
+  { source: 'FACEBOOK · "Sauvons le Pentagone"', sentiment: 'negative', author: 'M. Dubois — 187 réactions', quote: "Le nouveau bourgmestre nous avait promis qu'il bloquerait ce projet. On attend des actes, pas des paroles.", date: '2026-05-15' },
+  { source: 'BRUZZ', sentiment: 'neutral', author: 'Reportage — "Pacheco-toren: stand van zaken"', quote: "Het dossier wordt verwacht in Q3 2026. De nieuwe burgemeester heeft zich niet officieel uitgesproken over zijn intenties.", date: '2026-05-28' },
+  { source: 'CONSEIL COMMUNAL', sentiment: 'negative', author: 'Conseillère M. Bertrand (PTB)', quote: "Le promoteur n'a tenu aucune des promesses faites lors de la concertation. Nous demandons un moratoire jusqu'au prochain PAD.", date: '2026-06-04' },
+];
+
+const ACTORS = [
+  { name: 'Anne Verbeeck', role: 'Conseillère · Ecolo-Groen', initials: 'AV', influence: 'HIGH', level: 'high', quote: '"La hauteur est totalement disproportionnée."' },
+  { name: 'BRAL + Inter-Environnement', role: 'NGO coalition · 12K members', initials: 'BR', influence: 'HIGH', level: 'high', quote: '"Project incompatible with PRDD and heritage character."' },
+  { name: 'Buurtcomité Pachéco-Hoek', role: 'Neighborhood committee · 213 signatures', initials: 'BP', influence: 'MED', level: 'med', quote: '"We will appeal to the Conseil d\'État."' },
+  { name: 'Mickaël Bertrand', role: 'Conseillère · PTB · vocal critic', initials: 'MB', influence: 'MED', level: 'med', quote: '"Moratorium until next PAD adopted."' },
+  { name: '@PachecoNon', role: 'Activist account · 4.2K followers', initials: 'PN', influence: 'MED', level: 'med', quote: '"Petition at 8,400 signatures and growing."' },
+  { name: 'Nouveau Bourgmestre', role: 'Newly elected · neutral-leaning', initials: 'NB', influence: 'HIGH', level: 'med', quote: '"Has not yet taken an official position."' },
+];
+
+const TOPICS = [
+  { name: 'Hauteur excessive', count: 142, level: 'high' },
+  { name: 'Patrimoine / Heritage', count: 98, level: 'high' },
+  { name: 'Concertation insuffisante', count: 76, level: 'high' },
+  { name: 'Gabarit du quartier', count: 64, level: 'med' },
+  { name: 'Précédent juridique', count: 51, level: 'med' },
+  { name: 'Mobilité', count: 43, level: 'med' },
+  { name: 'Ombrage / lumière', count: 38, level: 'med' },
+  { name: 'Espèces protégées', count: 22, level: 'low' },
+  { name: 'Densification (pour)', count: 31, level: 'low' },
+  { name: 'Logement social', count: 19, level: 'low' },
+  { name: 'Mixité (pour)', count: 14, level: 'low' },
+];
+
+let isScanning = false;
+
+function runScan() {
+  if (isScanning) return;
+  isScanning = true;
+  document.getElementById('scanBtn').disabled = true;
+
+  document.getElementById('feed').innerHTML = '';
+  document.getElementById('actorsList').innerHTML = '';
+  document.getElementById('topicsGrid').innerHTML = '';
+  document.getElementById('chartData').innerHTML = '';
+  document.getElementById('eventMarkers').innerHTML = '';
+
+  const overlay = document.getElementById('overlay');
+  const bar = document.getElementById('overlayBar');
+  const stage = document.getElementById('overlayStage');
+  overlay.classList.add('active');
+
+  const stages = [
+    'Connecting to municipal council archives…',
+    'Scraping enquêtes publiques portal…',
+    'Fetching local press (Le Soir, Bruzz, BX1, La Capitale)…',
+    'Indexing neighborhood Facebook groups…',
+    'Crawling X for project mentions…',
+    'Running multilingual NER (FR + NL)…',
+    'Computing sentiment + clustering topics…',
+    'Estimating appeal probability…',
+    'Ready.'
+  ];
+
+  let progress = 0, stageIndex = 0;
+  const interval = setInterval(() => {
+    progress += Math.random() * 14 + 7;
+    if (progress > 100) progress = 100;
+    bar.style.width = progress + '%';
+    const newStage = Math.floor((progress / 100) * stages.length);
+    if (newStage !== stageIndex && newStage < stages.length) {
+      stageIndex = newStage;
+      stage.textContent = stages[stageIndex];
+    }
+    if (progress >= 100) {
+      clearInterval(interval);
+      setTimeout(() => {
+        overlay.classList.remove('active');
+        renderChart();
+        streamFeed();
+        renderActors();
+        renderTopics();
+        renderSourceBreakdown();
+        renderRiskGauge();
+      }, 300);
+    }
+  }, 65);
+}
+
+function renderChart() {
+  const chartData = document.getElementById('chartData');
+  const eventMarkers = document.getElementById('eventMarkers');
+
+  const points = SENTIMENT_DATA.map((v, i) => {
+    const x = (i / (SENTIMENT_DATA.length - 1)) * 770 + 5;
+    const y = 100 - (v * 80);
+    return [x, y];
+  });
+
+  let path = `M ${points[0][0]} ${points[0][1]}`;
+  for (let i = 1; i < points.length; i++) {
+    const prev = points[i - 1];
+    const curr = points[i];
+    const cp1x = prev[0] + (curr[0] - prev[0]) / 2;
+    path += ` Q ${cp1x} ${prev[1]}, ${curr[0]} ${curr[1]}`;
+  }
+  const areaPath = path + ` L ${points[points.length - 1][0]} 180 L ${points[0][0]} 180 Z`;
+
+  chartData.innerHTML = `
+    <defs>
+      <linearGradient id="sentimentGradient" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0%" stop-color="#a55747" stop-opacity="0.5"/>
+        <stop offset="100%" stop-color="#a55747" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <path class="sentiment-area visible" d="${areaPath}" fill="url(#sentimentGradient)"/>
+    <path class="sentiment-line" d="${path}"/>
+  `;
+
+  EVENTS.forEach((e, i) => {
+    setTimeout(() => {
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('class', 'event-marker');
+      circle.setAttribute('cx', e.x);
+      circle.setAttribute('cy', e.y);
+      circle.setAttribute('r', 5);
+      circle.setAttribute('fill', '#b96f4d');
+      circle.setAttribute('stroke', '#faf5e7');
+      circle.setAttribute('stroke-width', '1.5');
+      circle.addEventListener('mouseenter', (ev) => showEventTooltip(e, ev));
+      circle.addEventListener('mouseleave', hideEventTooltip);
+      eventMarkers.appendChild(circle);
+    }, 1500 + i * 80);
+  });
+
+  document.getElementById('chartStatus').textContent = '36 months · 1,247 docs';
+}
+
+function showEventTooltip(e, ev) {
+  const tooltip = document.getElementById('eventTooltip');
+  tooltip.innerHTML = `<div class="ts">${e.date}</div><div>${e.label}</div>`;
+  tooltip.style.display = 'block';
+  tooltip.style.left = (ev.clientX + 12) + 'px';
+  tooltip.style.top = (ev.clientY - 30) + 'px';
+}
+function hideEventTooltip() {
+  document.getElementById('eventTooltip').style.display = 'none';
+}
+
+function streamFeed() {
+  const feed = document.getElementById('feed');
+  feed.innerHTML = '';
+  let count = 0;
+  FEED_ITEMS.forEach((item, i) => {
+    setTimeout(() => {
+      const div = document.createElement('div');
+      div.className = 'clip ' + item.sentiment;
+      div.innerHTML = `
+        <div class="clip-meta">
+          <span class="clip-source">${item.source}</span>
+          <span class="clip-right">
+            <span class="clip-tag ${item.sentiment}">${item.sentiment}</span>
+            <span>${item.date}</span>
+          </span>
+        </div>
+        <div class="clip-quote">"${item.quote}"</div>
+        <div class="clip-author">— ${item.author}</div>
+      `;
+      feed.appendChild(div);
+      count++;
+      document.getElementById('feedStatus').textContent = count + ' items · ' + (count < FEED_ITEMS.length ? 'streaming…' : 'done');
+    }, i * 220);
+  });
+}
+
+function renderActors() {
+  const list = document.getElementById('actorsList');
+  list.innerHTML = '';
+  ACTORS.forEach((a, i) => {
+    setTimeout(() => {
+      const div = document.createElement('div');
+      div.className = 'actor ' + a.level;
+      div.innerHTML = `
+        <div class="actor-avatar">${a.initials}</div>
+        <div class="actor-content">
+          <div class="actor-name">${a.name}</div>
+          <div class="actor-role">${a.role}</div>
+          <div class="actor-quote">${a.quote}</div>
+        </div>
+        <div class="actor-influence">${a.influence}</div>
+      `;
+      list.appendChild(div);
+    }, i * 150);
+  });
+  document.getElementById('actorCount').textContent = ACTORS.length + ' found';
+}
+
+function renderTopics() {
+  const grid = document.getElementById('topicsGrid');
+  grid.innerHTML = '';
+  TOPICS.forEach((t, i) => {
+    setTimeout(() => {
+      const chip = document.createElement('div');
+      chip.className = 'topic-chip ' + t.level;
+      chip.innerHTML = `${t.name} <span class="topic-count">${t.count}</span>`;
+      grid.appendChild(chip);
+    }, i * 80);
+  });
+}
+
+function renderSourceBreakdown() {
+  const sources = { council: 287, inquiry: 213, press: 412, blog: 184, social: 151 };
+  const max = Math.max(...Object.values(sources));
+  const total = Object.values(sources).reduce((a, b) => a + b, 0);
+  Object.entries(sources).forEach(([key, count], i) => {
+    setTimeout(() => {
+      const bar = document.querySelector(`.source-bar[data-src="${key}"]`);
+      const countEl = document.querySelector(`.source-count[data-count="${key}"]`);
+      bar.style.width = ((count / max) * 100) + '%';
+      countEl.textContent = count;
+    }, i * 200);
+  });
+  document.getElementById('totalDocs').textContent = total.toLocaleString() + ' docs';
+}
+
+function renderRiskGauge() {
+  const riskScore = 78;
+  const riskFill = document.getElementById('riskFill');
+  const riskValue = document.getElementById('riskValue');
+  const riskLabel = document.getElementById('riskLabel');
+  const riskBand = document.getElementById('riskBand');
+
+  setTimeout(() => {
+    const angle = (riskScore / 100) * 180;
+    riskFill.style.clipPath = `polygon(0 100%, 0 0, ${50 + angle / 3.6}% 0, 50% 100%)`;
+    riskValue.textContent = riskScore;
+
+    let color = 'var(--ok)';
+    let label = 'Low opposition';
+    if (riskScore > 70) { color = 'var(--bad)'; label = 'High opposition risk'; }
+    else if (riskScore > 40) { color = 'var(--warn)'; label = 'Moderate opposition'; }
+    riskFill.style.borderTopColor = color;
+    riskFill.style.borderLeftColor = color;
+    riskFill.style.borderRightColor = color;
+    riskLabel.textContent = label;
+    riskBand.textContent = 'P(appeal filed) = 0.71 · P(council reject) = 0.34';
+
+    isScanning = false;
+    document.getElementById('scanBtn').disabled = false;
+    showToast('High opposition risk', `Score 78/100 · appeal probability 71%`);
+  }, 600);
+}
+
+function showToast(title, msg) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toastTitle').textContent = title;
+  document.getElementById('toastMsg').textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3500);
+}
+</script>
+
+<div class="cookie-banner" id="cookieBanner">
+  <div>Timper uses cookies to improve the product experience and understand feature usage. You can accept or reject non-essential cookies.</div>
+  <div class="cookie-actions">
+    <button class="cookie-reject" onclick="document.getElementById('cookieBanner').classList.add('hidden')">Reject</button>
+    <button class="cookie-accept" onclick="document.getElementById('cookieBanner').classList.add('hidden')">Accept</button>
+  </div>
+</div>
+</body>
+</html>
